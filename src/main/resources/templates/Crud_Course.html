@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html th:replace="~{/layout::view(~{::title}, ~{::body}, ~{::style})}" xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Quản Lý Khóa Học - DEVNEST LEARNING</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #f7f9fc;
+      color: #333;
+    }
+    .manage-courses-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 1rem;
+    }
+    .manage-courses-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .manage-courses-header h1 {
+      color: #002855;
+      font-size: 2rem;
+    }
+    .add-course-btn {
+      background-color: #002855;
+      color: white;
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .import-excel-btn, .export-excel-btn {
+      background-color: #002855;
+      color: white;
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .import-excel-btn:hover, .export-excel-btn:hover {
+      background-color: #001f42;
+    }
+    .import-excel-btn {
+      background-color: #17a2b8;
+    }
+    .import-excel-btn:hover {
+      background-color: #138496;
+    }
+    .export-excel-btn {
+      background-color: #28a745;
+    }
+    .export-excel-btn:hover {
+      background-color: #218838;
+    }
+    .add-course-btn:hover {
+      background-color: #001f42;
+    }
+    .form-group .error {
+            color: #dc3545;
+            font-size: 0.85rem;
+        }
+    .courses-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .courses-table th, .courses-table td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    .courses-table th {
+      background-color: #002855;
+      color: white;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+    }
+    .courses-table th:last-child,
+    .courses-table td:last-child {
+      text-align: center;
+    }
+    .course-name {
+      color: #002855;
+      font-weight: 500;
+    }
+    .course-price {
+      font-weight: 500;
+    }
+    .course-status.active {
+      color: #28a745;
+    }
+    .course-status.inactive {
+      color: #dc3545;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      align-items: center;
+    }
+    .btn-action {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .edit-btn {
+      background-color: #ff6b00;
+      color: white;
+    }
+    .edit-btn:hover {
+      background-color: #e65c00;
+    }
+    .content-btn {
+      background-color: #007bff;
+      color: white;
+    }
+    .content-btn:hover {
+      background-color: #0056b3;
+    }
+    .delete-btn {
+      background-color: #dc3545;
+      color: white;
+    }
+    .delete-btn:hover {
+      background-color: #c82333;
+    }
+    .cancel-btn-2 {
+      background-color: #6c757d;
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .cancel-btn-2:hover {
+      background-color: #5a6268;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background-color: white;
+      padding: 0;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem;
+      border-bottom: 1px solid #eee;
+      flex-shrink: 0;
+    }
+    .modal-footer {
+      padding: 1.5rem;
+      border-top: 1px solid #eee;
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+    .modal-body {
+      padding: 1.5rem;
+      flex-grow: 1;
+      overflow-y: auto;
+    }
+    .modal-header h2 {
+      color: #002855;
+      margin: 0;
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #666;
+      padding: 0;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .close-btn:hover {
+      color: #000;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #333;
+    }
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    .form-group textarea {
+      padding: 0.5rem;
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #002855;
+    }
+    .cancel-btn, .save-btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .cancel-btn {
+      background-color: #dc3545;
+      color: white;
+    }
+    .cancel-btn:hover {
+      background-color: #c82333;
+    }
+    .save-btn {
+      background-color: #002855;
+      color: white;
+    }
+    .save-btn:hover {
+      background-color: #001f42;
+    }
+    .delete-modal-content {
+      background-color: white;
+      padding: 2rem;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      text-align: center;
+      animation: modalFadeIn 0.3s ease-out;
+      position: relative;
+    }
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .delete-modal-content::before {
+      content: "⚠️";
+      display: block;
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: #ffc107;
+    }
+    .delete-modal-content p {
+      margin-bottom: 2rem;
+      color: #333;
+      font-size: 1.1rem;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+    .delete-modal-content .modal-footer {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+      padding: 0;
+      border: none;
+    }
+    .delete-modal-content .cancel-btn,
+    .delete-modal-content .delete-btn {
+      padding: 0.75rem 2rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 1rem;
+      min-width: 100px;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .delete-modal-content .cancel-btn {
+      background-color: #6c757d;
+      color: white;
+    }
+    .delete-modal-content .cancel-btn:hover {
+      background-color: #5a6268;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+    }
+    .delete-modal-content .delete-btn {
+      background-color: #dc3545;
+      color: white;
+    }
+    .delete-modal-content .delete-btn:hover {
+      background-color: #c82333;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+    }
+    @media (max-width: 480px) {
+      .delete-modal-content {
+        width: 95%;
+        padding: 1.5rem;
+      }
+      .delete-modal-content .modal-footer {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .delete-modal-content .cancel-btn,
+      .delete-modal-content .delete-btn {
+        width: 100%;
+        padding: 0.875rem;
+      }
+    }
+    .profile-avatar {
+      flex: 1;
+    }
+    .avatar-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      position: relative;
+    }
+    .avatar-icon {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background-color: #f8f9fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 3px solid #e6eaf0;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .user-icon {
+      font-size: 4rem;
+      color: #95a5a6;
+    }
+    .avatar-upload {
+      width: 100%;
+      text-align: center;
+    }
+    .upload-btn {
+      background-color: #f8f9fa;
+      color: #1a3b5d;
+      border: 1px solid #e6eaf0;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-block;
+      text-decoration: none;
+    }
+    .upload-btn:hover {
+      background-color: #e6eaf0;
+    }
+    .pagination-section {
+      display: flex;
+      justify-content: center;
+      margin-top: 3rem;
+    }
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .pagination button {
+      padding: 0.5rem 1rem;
+      border: 1px solid #ddd;
+      background-color: white;
+      color: #333;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .pagination button:hover {
+      background-color: #002855;
+      color: white;
+      border-color: #002855;
+    }
+    .pagination button.active {
+      background-color: #002855;
+      color: white;
+      border-color: #002855;
+    }
+    .pagination button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .pagination button:disabled:hover {
+      background-color: white;
+      color: #333;
+      border-color: #ddd;
+    }
+    .video-btn {
+      background-color: #28a745;
+      color: white;
+    }
+    .error-message {
+      color: #dc3545;
+      background-color: #f8d7da;
+      border: 1px solid #f5c6cb;
+      padding: 0.75rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="manage-courses-container">
+    <div class="manage-courses-header">
+      <h1>Quản lý khóa học</h1>
+      <div class="button-group">
+        <button class="add-course-btn" onclick="openModal('add-course-modal')"><i class="fas fa-plus"></i> Thêm khóa học</button>
+        <button class="import-excel-btn" onclick="openModal('import-course-modal')"><i class="fas fa-file-excel"></i> Nhập Excel</button>
+        <a th:href="@{/Crud_Course/export}" class="export-excel-btn"><i class="fas fa-download"></i> Xuất Excel</a>
+      </div>
+    </div>
+
+    <!-- Hiển thị thông báo lỗi -->
+    <div th:if="${error != null}" class="error-message">
+      <span th:text="${error}"></span>
+    </div>
+    <div th:if="${message}" class="alert alert-success" id="successAlert" th:text="${message}"></div>
+	<!--  <div th:if="${error}" class="alert alert-danger" id="errorAlert" th:text="${error}"></div>
+-->
+    <table class="courses-table">
+      <thead>
+        <tr>
+          <th>STT</th>
+          <th>Tên khóa học</th>
+          <th>Điểm đạt</th>
+          <th>Danh mục</th>
+          <th>Phần trăm giảm</th>
+          <th>Giá</th>
+          <th>Số lượng bài học</th>
+          <th>Ảnh đại diện</th>
+          <th>Trạng thái</th>
+          <th>Hành động</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="course, iterStat : ${courses}">
+          <td th:text="${(currentPage * pageSize) + iterStat.index + 1}"></td>
+          <td class="course-name" th:text="${course.ten_khoa_hoc}"></td>
+          <td th:text="${course.diem_dat}"></td>
+          <td th:text="${course.category.tenDanhMuc}"></td>
+          <td th:text="${course.discountPercentage != null ? course.discountPercentage + '%' : ''}"></td>
+          <td>
+            <span th:if="${course.discounted}" style="color: red; font-weight: bold;">
+              <span style="text-decoration: line-through; color: gray;" th:text="${#numbers.formatDecimal(course.gia_tien, 0, 'COMMA', 0, 'POINT')} + ' VND'"></span>
+              <br>
+              <span th:text="${#numbers.formatDecimal(course.discountedPrice, 0, 'COMMA', 0, 'POINT')} + ' VND'"></span>
+            </span>
+            <span th:if="${!course.discounted}">
+              <span th:text="${#numbers.formatDecimal(course.gia_tien, 0, 'COMMA', 0, 'POINT')} + ' VND'"></span>
+            </span>
+          </td>
+          <td th:text="${#lists.size(course.videos)} + ' bài'"></td>
+          <td>
+            <img th:if="${course.anh_dai_dien != null}" th:src="@{/upload/{img}(img=${course.anh_dai_dien})}" alt="Ảnh đại diện" width="80" height="60">
+          </td>
+          <td th:text="${course.status ? 'Hoạt động' : 'Không hoạt động'}" class="course-status" th:classappend="${course.status} ? 'active' : 'inactive'"></td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn-action edit-btn" onclick="openEditCourseModal(this)" th:attr="data-id=${course.ID_khoa_hoc},data-title=${course.ten_khoa_hoc},data-category=${course.category.id},data-price=${course.gia_tien},data-point=${course.diem_dat},data-description=${course.mo_ta},data-status=${course.status},data-anh_dai_dien=${course.anh_dai_dien}" title="Chỉnh sửa">
+                <i class="fas fa-edit"></i>
+              </button>
+              <a th:href="@{'/course-content/' + ${course.ID_khoa_hoc}}" class="btn-action content-btn" title="Nội dung">
+                <i class="fas fa-book"></i>
+              </a>
+             <!-- <a th:href="@{'/video-learning/' + ${course.ID_khoa_hoc}}" class="btn-action video-btn" title="Học video">
+                <i class="fas fa-play-circle"></i>
+              </a>-->
+              <button class="btn-action delete-btn" onclick="openDeleteModal(this)" th:attr="data-id=${course.ID_khoa_hoc}" title="Xóa">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div class="pagination-section" th:if="${totalPages > 1}">
+      <div class="pagination">
+        <button th:disabled="${currentPage == 0}" th:onclick="'window.location.href=\'' + @{/Crud_Course(page=${currentPage - 1}, size=${pageSize})} + '\''" id="prev-btn">‹ Trước</button>
+        <button th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:onclick="'window.location.href=\'' + @{/Crud_Course(page=${i}, size=${pageSize})} + '\''" th:classappend="${i == currentPage} ? 'active'" th:style="${i < totalPages} ? 'display: block' : 'display: none'" th:text="${i + 1}"></button>
+        <button id="next-btn" th:onclick="'window.location.href=\'' + @{/Crud_Course(page=${currentPage + 1}, size=${pageSize})} + '\''" th:disabled="${currentPage == totalPages - 1}" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">Sau ›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Course Modal -->
+  <div class="modal" id="add-course-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Thêm khóa học mới</h2>
+        <button class="close-btn" onclick="closeModal('add-course-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="add-course-form" th:action="@{/Crud_Course/add}" th:object="${course}" method="post" enctype="multipart/form-data">
+          <div class="form-group">
+            <label for="add-course-name">Tên khóa học</label>
+            <input type="text" id="add-course-name" placeholder="Nhập tên khóa học" th:field="*{ten_khoa_hoc}" required>
+          </div>
+          <div class="form-group">
+            <label for="add-category-description">Mô tả</label>
+            <textarea id="add-category-description" th:field="*{mo_ta}"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="add-course-point">Điểm đạt</label>
+            <input type="number" id="add-course-point" placeholder="Nhập điểm để đậu khóa học" th:field="*{diem_dat}" min="5" max="10" required>
+          </div>
+          <div class="form-group">
+            <label for="add-course-category">Danh mục</label>
+            <select id="add-course-category" th:field="*{category.id}" required>
+              <option value="">Chọn danh mục</option>
+              <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.tenDanhMuc}"></option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="add-course-price">Giá (VND)</label>
+            <input type="text" id="add-course-price" placeholder="Nhập giá khóa học" th:field="*{gia_tien}" required>
+<!--         <input type="number" id="add-course-price" placeholder="Nhập giá khóa học" th:field="*{gia_tien}" min="1000" required>-->
+          </div>
+          <div class="profile-avatar">
+            <div class="avatar-container">
+              <div class="avatar-icon">
+                <i class="user-icon">👤</i>
+              </div>
+              <div class="avatar-upload">
+                <input type="file" id="avatar-file" name="fileAnhDaiDien" accept="image/*" style="display: none;">
+                <label for="avatar-file" class="upload-btn">Chọn ảnh</label>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="add-category-status">Trạng thái</label>
+            <select id="add-category-status" th:field="*{status}" required>
+              <option value="true">Hoạt động</option>
+              <option value="false">Không hoạt động</option>
+            </select>
+          </div>
+          <div class="modal-footer">
+            <button class="cancel-btn" type="button" onclick="closeModal('add-course-modal')">Hủy</button>
+            <button class="save-btn" type="submit">Thêm</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Course Modal -->
+  <div class="modal" id="edit-course-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Chỉnh sửa khóa học</h2>
+        <button class="close-btn" onclick="closeModal('edit-course-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="edit-course-form" th:action="@{/Crud_Course/update}" th:object="${course}" method="post" enctype="multipart/form-data">
+          <input type="hidden" name="ID_khoa_hoc" id="edit-course-id" th:field="*{ID_khoa_hoc}">
+          <div class="form-group">
+            <label for="edit-course-name">Tên khóa học</label>
+            <input type="text" id="edit-course-name" th:field="*{ten_khoa_hoc}" placeholder="Nhập tên khóa học" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-course-description">Mô tả</label>
+            <textarea id="edit-course-description" th:field="*{mo_ta}" placeholder="Nhập mô tả khóa học"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="edit-course-point">Điểm đạt</label>
+            <input type="number" id="edit-course-point" th:field="*{diem_dat}" min="5" max="10" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-course-category">Danh mục</label>
+            <select id="edit-course-category" th:field="*{category.id}" required>
+              <option value="">-- Chọn danh mục --</option>
+              <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.tenDanhMuc}"></option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-course-price">Giá (VND)</label>
+            <input type="text" id="edit-course-price" th:field="*{gia_tien}" required>
+            <!-- <input type="number" id="edit-course-price" th:field="*{gia_tien}" min="1000" required> -->
+          </div>
+          <div class="form-group">
+            <label>Ảnh đại diện</label>
+            <div class="avatar-container">
+              <div class="current-avatar">
+                <img th:src="@{/upload/{img}(img=${course.anh_dai_dien})}" alt="Ảnh hiện tại" style="max-height: 100px;">
+              </div>
+              <input type="hidden" name="oldImage" th:value="${course.anh_dai_dien}">
+              <input type="file" id="avatar-file" name="imageFile" accept="image/*">
+              <label for="avatar-file" class="upload-btn">Chọn ảnh mới</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="edit-course-status">Trạng thái</label>
+            <select id="edit-course-status" th:field="*{status}" required>
+              <option th:value="true" th:selected="${course.status} == true">Hoạt động</option>
+              <option th:value="false" th:selected="${course.status} == false">Không hoạt động</option>
+            </select>
+          </div>
+          <div class="modal-footer">
+            <button class="cancel-btn" type="button" onclick="closeModal('edit-course-modal')">Hủy</button>
+            <button class="save-btn" type="submit">Lưu</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal xác nhận xóa -->
+  <div class="modal" id="delete-course-modal">
+    <div class="delete-modal-content">
+      <form id="deleteCourseForm" method="get">
+        <p>Xóa khóa học này sẽ không thể khôi phục. Bạn có chắc chắn?</p>
+        <div class="modal-footer">
+          <button type="button" class="cancel-btn" onclick="closeModal('delete-course-modal')">Hủy</button>
+          <button type="submit" class="delete-btn">Xóa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Import Excel Modal -->
+  <div class="modal" id="import-course-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Nhập danh mục từ Excel</h2>
+        <button class="close-btn" onclick="closeModal('import-course-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form th:action="@{/Crud_Course/import}" method="post" enctype="multipart/form-data">
+          <div class="form-group">
+            <label for="import-file">Chọn file Excel</label>
+            <input type="file" id="import-file" name="file" accept=".xlsx,.xls" required>
+            <div class="error" id="error-import-file"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="cancel-btn-2" onclick="closeModal('import-course-modal')">Hủy</button>
+            <button type="submit" class="save-btn">Nhập</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript for Modal -->
+      <script>
+document.getElementById("import-file").addEventListener("change", function () {
+    const file = this.files[0];
+    const errorElement = document.getElementById("error-import-file");
+
+    if (file) {
+        const allowedExtensions = [".xls", ".xlsx"];
+        const fileName = file.name.toLowerCase();
+        const isValid = allowedExtensions.some(ext => fileName.endsWith(ext));
+
+        if (!isValid) {
+            errorElement.textContent = "Vui lòng nhập định dạng của file excel";
+            errorElement.style.display = "block";
+            this.value = ""; // Xóa file đã chọn
+        } else {
+            errorElement.textContent = "";
+            errorElement.style.display = "none";
+        }
+    }
+});
+</script>
+  
+  <script>
+    function openModal(modalId) {
+      document.getElementById(modalId).style.display = 'flex';
+    }
+    function openDeleteModal(button) {
+      const id = button.getAttribute('data-id');
+      const form = document.getElementById('deleteCourseForm');
+      form.action = `/Crud_Course/delete/${id}`;
+      openModal('delete-course-modal');
+    }
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) modal.style.display = 'none';
+      const backdrop = document.querySelector('.modal-backdrop');
+      if (backdrop) backdrop.remove();
+    }
+    window.onclick = function(event) {
+      const addModal = document.getElementById('add-course-modal');
+      const editModal = document.getElementById('edit-course-modal');
+      const deleteModal = document.getElementById('delete-course-modal');
+      const importModal = document.getElementById('import-course-modal');
+      if (event.target === addModal) {
+        addModal.style.display = 'none';
+      }
+      if (event.target === editModal) {
+        editModal.style.display = 'none';
+      }
+      if (event.target === deleteModal) {
+        deleteModal.style.display = 'none';
+      }
+      if (event.target === importModal) {
+        importModal.style.display = 'none';
+      }
+    };
+    
+    function openEditCourseModal(button) {
+    	  const id = button.getAttribute('data-id');
+    	  const title = button.getAttribute('data-title');
+    	  const category = button.getAttribute('data-category');
+    	  const price = button.getAttribute('data-price');
+    	  const point = button.getAttribute('data-point');
+    	  const description = button.getAttribute('data-description');
+    	  const status = button.getAttribute('data-status');
+    	  const anhDaiDien = button.getAttribute('data-anh_dai_dien');
+
+    	  document.getElementById('edit-course-id').value = id;
+    	  document.getElementById('edit-course-name').value = title;
+    	  document.getElementById('edit-course-description').value = description;
+    	  document.getElementById('edit-course-point').value = point;
+    	  document.getElementById('edit-course-category').value = category;
+
+    	  // Format giá tiền thành 1,000,000 khi mở modal (dấu phẩy)
+    	  const priceInput = document.getElementById('edit-course-price');
+    	  if (price) {
+    	    priceInput.value = Number(price).toLocaleString('en-US'); // dùng dấu phẩy
+    	  } else {
+    	    priceInput.value = '';
+    	  }
+
+    	  document.getElementById('edit-course-status').value = status;
+
+    	  const avatarImg = document.querySelector("#edit-course-modal .current-avatar img");
+    	  if (anhDaiDien && anhDaiDien.trim() !== "") {
+    	    avatarImg.src = "/upload/" + anhDaiDien;
+    	  } else {
+    	    avatarImg.src = "/upload/default.png";
+    	  }
+
+    	  const oldImageInput = document.querySelector("#edit-course-modal input[name='oldImage']");
+    	  if (oldImageInput) {
+    	    oldImageInput.value = anhDaiDien || "";
+    	  }
+
+    	  openModal('edit-course-modal');
+    	}
+
+    	document.addEventListener("DOMContentLoaded", function () {
+    	  const priceInput = document.getElementById("edit-course-price");
+
+    	  // Format khi nhập (dùng dấu phẩy)
+    	  priceInput.addEventListener("input", function () {
+    	    let value = this.value.replace(/\D/g, ""); // chỉ lấy số
+    	    if (value) {
+    	      this.value = Number(value).toLocaleString("en-US"); // dấu phẩy
+    	    } else {
+    	      this.value = "";
+    	    }
+    	  });
+
+    	  // Trước khi submit form -> bỏ dấu phẩy
+    	  const form = document.getElementById("edit-course-form");
+    	  form.addEventListener("submit", function () {
+    	    priceInput.value = priceInput.value.replace(/,/g, "");
+    	  });
+    	});
+    	document.addEventListener("DOMContentLoaded", function () {
+    		  const addPriceInput = document.getElementById("add-course-price");
+    		  const editPriceInput = document.getElementById("edit-course-price");
+
+    		  // Hàm format theo dấu phẩy
+    		  function formatWithComma(input) {
+    		    let value = input.value.replace(/\D/g, ""); // chỉ lấy số
+    		    if (value) {
+    		      input.value = Number(value).toLocaleString("en-US"); // dấu phẩy
+    		    } else {
+    		      input.value = "";
+    		    }
+    		  }
+
+    		  // Khi nhập
+    		  if (addPriceInput) {
+    		    addPriceInput.addEventListener("input", function () {
+    		      formatWithComma(this);
+    		    });
+    		  }
+
+    		  if (editPriceInput) {
+    		    editPriceInput.addEventListener("input", function () {
+    		      formatWithComma(this);
+    		    });
+    		  }
+
+    		  // Trước khi submit -> bỏ dấu phẩy
+    		  const addForm = document.getElementById("add-course-form");
+    		  if (addForm) {
+    		    addForm.addEventListener("submit", function () {
+    		      addPriceInput.value = addPriceInput.value.replace(/,/g, "");
+    		    });
+    		  }
+
+    		  const editForm = document.getElementById("edit-course-form");
+    		  if (editForm) {
+    		    editForm.addEventListener("submit", function () {
+    		      editPriceInput.value = editPriceInput.value.replace(/,/g, "");
+    		    });
+    		  }
+    		});
+
+    	document.addEventListener("DOMContentLoaded", function () {
+    		  const addPriceInput = document.getElementById("add-course-price");
+
+    		  // Format theo dấu phẩy
+    		  function formatWithComma(input) {
+    		    let value = input.value.replace(/\D/g, ""); // chỉ lấy số
+    		    if (value) {
+    		      input.value = Number(value).toLocaleString("en-US");
+    		    } else {
+    		      input.value = "";
+    		    }
+    		  }
+
+    		  // Khi nhập
+    		  if (addPriceInput) {
+    		    addPriceInput.addEventListener("input", function () {
+    		      formatWithComma(this);
+    		    });
+    		  }
+    		  // Trước khi submit -> bỏ dấu phẩy và chuyển sang dạng số
+    		  const addForm = document.getElementById("add-course-form");
+    		  if (addForm) {
+    		    addForm.addEventListener("submit", function () {
+    		      addPriceInput.value = addPriceInput.value.replace(/,/g, "");
+    		      if (addPriceInput.value) {
+    		        addPriceInput.value = parseInt(addPriceInput.value, 10);
+    		      }
+    		    });
+    		  }
+    		});
+
+
+	document.addEventListener("DOMContentLoaded", function () {
+	    const errorMessage = document.querySelector(".error-message");
+	    if (errorMessage) {
+	      setTimeout(() => {
+	        errorMessage.style.transition = "opacity 0.5s ease";
+	        errorMessage.style.opacity = "0";
+	        setTimeout(() => errorMessage.remove(), 500);
+	      }, 5000); // 5 giây
+	    }
+	
+	  setTimeout(() => {
+	             const alerts = document.querySelectorAll(".alert");
+	             alerts.forEach((alert) => {
+	               alert.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+	               alert.style.opacity = "0";
+	               alert.style.transform = "translateY(-20px)";
+	               setTimeout(() => {
+	                 if (alert.parentNode) {
+	                   alert.remove();
+	                 }
+	               }, 300);
+	             });
+	           }, 5000);
+	         });
+  </script>
+</body>
+</html>

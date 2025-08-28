@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý thanh toán bị treo</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  </head>
+  <body>
+    <div class="container mt-5">
+      <h2>Quản lý thanh toán bị treo</h2>
+
+      <div class="row mt-4">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              <h5>Kiểm tra đơn hàng đang chờ</h5>
+            </div>
+            <div class="card-body">
+              <button id="checkPendingBtn" class="btn btn-primary">
+                Kiểm tra đơn hàng chờ
+              </button>
+              <div id="pendingOrdersResult" class="mt-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">
+              <h5>Xử lý thanh toán bị treo</h5>
+            </div>
+            <div class="card-body">
+              <button id="processPaymentsBtn" class="btn btn-success">
+                Xử lý tất cả thanh toán bị treo
+              </button>
+              <div id="processResult" class="mt-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row mt-4">
+        <div class="col-md-12">
+          <div class="card">
+            <div class="card-header">
+              <h5>Xử lý đơn hàng cụ thể</h5>
+            </div>
+            <div class="card-body">
+              <div class="input-group mb-3">
+                <input
+                  type="number"
+                  id="orderCodeInput"
+                  class="form-control"
+                  placeholder="Nhập mã đơn hàng"
+                />
+                <button id="processSpecificBtn" class="btn btn-warning">
+                  Xử lý đơn hàng
+                </button>
+              </div>
+              <div id="specificResult" class="mt-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Kiểm tra đơn hàng đang chờ
+      document
+        .getElementById("checkPendingBtn")
+        .addEventListener("click", async () => {
+          try {
+            const response = await axios.get("/payment/admin/pending-orders");
+            const data = response.data;
+
+            let html = `<div class="alert alert-info">
+                    <strong>Tìm thấy ${data.count} đơn hàng đang chờ</strong><br>`;
+
+            if (data.pendingOrders && data.pendingOrders.length > 0) {
+              html += "<ul>";
+              data.pendingOrders.forEach((orderCode) => {
+                html += `<li>Mã đơn hàng: ${orderCode}</li>`;
+              });
+              html += "</ul>";
+            }
+            html += "</div>";
+
+            document.getElementById("pendingOrdersResult").innerHTML = html;
+          } catch (error) {
+            document.getElementById(
+              "pendingOrdersResult"
+            ).innerHTML = `<div class="alert alert-danger">Lỗi: ${
+              error.response?.data?.error || error.message
+            }</div>`;
+          }
+        });
+
+      // Xử lý tất cả thanh toán bị treo
+      document
+        .getElementById("processPaymentsBtn")
+        .addEventListener("click", async () => {
+          try {
+            const response = await axios.post(
+              "/payment/admin/check-pending-payments"
+            );
+            const data = response.data;
+
+            document.getElementById(
+              "processResult"
+            ).innerHTML = `<div class="alert alert-success">
+                        <strong>Thành công!</strong><br>
+                        Đã xử lý ${data.processedCount} thanh toán bị treo
+                    </div>`;
+          } catch (error) {
+            document.getElementById(
+              "processResult"
+            ).innerHTML = `<div class="alert alert-danger">Lỗi: ${
+              error.response?.data?.error || error.message
+            }</div>`;
+          }
+        });
+
+      // Xử lý đơn hàng cụ thể
+      document
+        .getElementById("processSpecificBtn")
+        .addEventListener("click", async () => {
+          const orderCode = document.getElementById("orderCodeInput").value;
+          if (!orderCode) {
+            document.getElementById("specificResult").innerHTML =
+              '<div class="alert alert-warning">Vui lòng nhập mã đơn hàng</div>';
+            return;
+          }
+
+          try {
+            const response = await axios.post(
+              `/payment/admin/process-order/${orderCode}`
+            );
+            const data = response.data;
+
+            const alertClass = data.processed
+              ? "alert-success"
+              : "alert-warning";
+            document.getElementById(
+              "specificResult"
+            ).innerHTML = `<div class="alert ${alertClass}">
+                        <strong>Đơn hàng ${orderCode}:</strong> ${data.message}
+                    </div>`;
+          } catch (error) {
+            document.getElementById(
+              "specificResult"
+            ).innerHTML = `<div class="alert alert-danger">Lỗi: ${
+              error.response?.data?.error || error.message
+            }</div>`;
+          }
+        });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html
+  th:replace="~{/layout::view(~{::title}, ~{::body}, ~{::style})}"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Giỏ hàng của bạn</title>
+    <style>
+      /* Reset CSS */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      }
+
+      /* Body Styling */
+      body {
+        color: #1a1a1a;
+        line-height: 1.5;
+        background-color: #f5f6f8;
+      }
+	  .buy-btn {
+	         background-color: #002855;
+	         color: white;
+	         padding: 0.3rem 0.8rem;
+	         border-radius: 4px;
+	         cursor: pointer;
+	         font-size: 0.8rem;
+	         transition: background-color 0.3s ease;
+	         border: none;
+	       }
+
+	       .buy-btn:hover {
+	         background-color: #001f42;
+	       }
+      /* Cart Container */
+      .cart-container {
+        max-width: 1280px;
+        margin: 3rem auto;
+        padding: 0 1.5rem;
+      }
+
+      /* Cart Header */
+      .cart-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+      }
+
+      .cart-header h1 {
+        color: #1e3a8a;
+        font-size: 2.25rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+      }
+
+      .cart-header h3 {
+        color: #4b5563;
+        font-size: 1.125rem;
+        font-weight: 500;
+      }
+
+      /* Select All Checkbox */
+      .select-all {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem 0;
+        font-size: 1rem;
+        font-weight: 500;
+        color: #1e3a8a;
+      }
+
+      .select-all input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: #1e3a8a;
+      }
+
+      /* Cart Items */
+      .cart-items {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        padding: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      .cart-item {
+        display: grid;
+        grid-template-columns: 40px 150px 1fr auto;
+        gap: 1.5rem;
+        padding: 1.5rem 0;
+        border-bottom: 1px solid #e5e7eb;
+        align-items: center;
+        transition: background-color 0.2s ease;
+      }
+
+      .cart-item:hover {
+        background-color: #f9fafb;
+      }
+
+      .cart-item:last-child {
+        border-bottom: none;
+      }
+
+      .item-checkbox {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .item-checkbox input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: #1e3a8a;
+      }
+
+      .cart-item-image {
+        width: 150px;
+        height: 100px;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .cart-item-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+
+      .cart-item-image img:hover {
+        transform: scale(1.05);
+      }
+
+      .cart-item-details h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1e3a8a;
+        margin-bottom: 0.5rem;
+      }
+
+      .cart-item-details p {
+        color: #6b7280;
+        font-size: 0.95rem;
+        line-height: 1.4;
+      }
+
+      .cart-item-price {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 1rem;
+      }
+
+      .cart-item-price p {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: #1e3a8a;
+        margin: 0;
+      }
+
+      .cart-item-price .discounted-price-text {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: #e74c3c;
+        margin: 0;
+      }
+
+      .cart-item-price .original-price {
+        font-size: 0.9rem;
+        color: #6b7280;
+        text-decoration: line-through;
+        margin-bottom: 0.25rem;
+      }
+
+      .cart-item-price button {
+        background: none;
+        border: none;
+        color: #dc2626;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .cart-item-price button:hover {
+        color: #b91c1c;
+        transform: translateX(2px);
+      }
+
+      /* Cart Total */
+      .cart-total {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      }
+
+      .cart-total .total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .cart-total p {
+        font-weight: 600;
+        font-size: 1.25rem;
+        color: #1e3a8a;
+        margin: 0;
+      }
+
+      .cart-total button {
+        background-color: #1e3a8a;
+        color: white;
+        padding: 0.75rem 2rem;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        flex-shrink: 0;
+      }
+
+      .cart-total button:hover {
+        background-color: #1e40af;
+        transform: translateY(-1px);
+      }
+
+      /* Alert styling */
+      .alert {
+        padding: 15px;
+        border-radius: 5px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        position: relative;
+      }
+
+      .alert-success {
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+        color: #155724;
+      }
+
+      .alert-danger {
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+        color: #721c24;
+      }
+
+      .alert .close {
+        background: none;
+        border: none;
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        font-size: 1.2rem;
+        cursor: pointer;
+        color: inherit;
+      }
+
+      .original-price {
+        font-size: 0.9rem;
+        color: #6b7280;
+        text-decoration: line-through;
+      }
+
+      .suggested-courses {
+        margin-top: 4rem;
+      }
+
+      .suggested-courses h2 {
+        color: #1e3a8a;
+        font-size: 1.75rem;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 2rem;
+        position: relative;
+      }
+
+      .suggested-courses h2::after {
+        content: '';
+        position: absolute;
+        height: 4px;
+        width: 60px;
+        background-color: #1e3a8a;
+        bottom: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      /* Updated course-list styles - matching index.html courses-grid */
+      .course-list {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+      }
+
+      .course-item {
+        border: 1px solid #eee;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        height: 350px; /* Fixed height for all cards */
+        position: relative;
+        background-color: white;
+      }
+
+      .course-item:hover {
+        transform: translateY(-5px);
+      }
+
+      /* Discount Badge */
+      .discount-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background-color: #e74c3c;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: bold;
+        z-index: 2;
+        text-transform: uppercase;
+        box-shadow: 0 2px 4px rgba(231, 76, 60, 0.3);
+      }
+
+      .course-image {
+        position: relative;
+        height: 150px; /* Fixed height for all images */
+        overflow: hidden;
+        flex-shrink: 0; /* Prevent shrinking */
+      }
+
+      .course-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #fff;
+      }
+
+      .course-favorite {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background-color: rgba(255, 255, 255, 0.9);
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        z-index: 2;
+      }
+
+      .course-favorite:hover {
+        color: red;
+        background-color: white;
+      }
+
+      .course-details {
+        padding: 1rem;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        flex: 1; /* Take remaining space */
+        justify-content: space-between;
+      }
+
+      .course-info-section {
+        flex: 1; /* Take available space */
+      }
+
+      .course-details h3 {
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        line-height: 1.3;
+        height: 2.6rem; /* Fixed height for 2 lines max */
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        color: #1e3a8a;
+      }
+
+      .course-details .course-description {
+        color: #6b7280;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2; /* Giới hạn 2 dòng */
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 0.75rem;
+        height: 3.36rem; /* Fixed height for 3 lines max */
+      }
+
+      .course-details .price-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto; /* Push to bottom */
+      }
+
+      .price-section {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .course-details .discounted-price {
+        font-weight: 600;
+        color: #1e3a8a;
+        font-size: 1rem;
+      }
+
+      .course-details .discount-badge {
+        background-color: #fef3c7;
+        color: #b45309;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      .course-details .btn {
+        background-color: #1e3a8a;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.9rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        align-self: flex-start;
+        border: none;
+        cursor: pointer;
+      }
+
+      .course-details .btn:hover {
+        background-color: #1e40af;
+        transform: translateY(-1px);
+      }
+
+      .price {
+        font-weight: bold;
+      }
+
+      .free {
+        color: #28a745;
+      }
+
+      .discounted-price-text {
+        color: #e74c3c;
+        font-weight: bold;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 1024px) {
+        .course-list {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .cart-item {
+          grid-template-columns: 40px 120px 1fr;
+        }
+
+        .cart-item-price {
+          grid-column: span 2;
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+          margin-top: 1rem;
+        }
+
+        .course-list {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .cart-total .total-row {
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .cart-total button {
+          width: 100%;
+          text-align: center;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .course-list {
+          grid-template-columns: 1fr;
+        }
+
+        .cart-item {
+          grid-template-columns: 40px 1fr;
+        }
+
+        .cart-item-image {
+          width: 100%;
+          height: 180px;
+        }
+
+        .cart-item-price {
+          grid-column: span 2;
+        }
+
+        .cart-header h1 {
+          font-size: 1.75rem;
+        }
+
+        .cart-total .total-row {
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .cart-total button {
+          width: 100%;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cart-container">
+      <div class="cart-header">
+        <h1>Giỏ hàng của bạn</h1>
+        <h3
+          th:text="${cartItems != null} ? ${cartItems.size()} + ' khóa học trong giỏ hàng' : '0 khóa học trong giỏ hàng'"
+        >
+          Calamity Jane
+          0 khóa học trong giỏ hàng
+        </h3>
+      </div>
+
+      <!-- Notification area for cart messages -->
+      <div
+        class="alert alert-success"
+        th:if="${param.addedToCart}"
+        style="margin-bottom: 20px"
+      >
+        <i class="fas fa-check-circle"></i> Khóa học đã được thêm vào giỏ hàng!
+        <button
+          type="button"
+          class="close"
+          onclick="this.parentElement.style.display='none';"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <div
+        class="alert alert-info"
+        th:if="${param.alreadyInCart}"
+        style="margin-bottom: 20px"
+      >
+        <i class="fas fa-info-circle"></i> Khóa học đã có trong giỏ hàng!
+        <button
+          type="button"
+          class="close"
+          onclick="this.parentElement.style.display='none';"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <div
+        class="alert alert-danger"
+        th:if="${param.error}"
+        style="margin-bottom: 20px"
+      >
+        <i class="fas fa-exclamation-circle"></i>
+        <span th:text="${param.error}">Lỗi</span>
+        <button
+          type="button"
+          class="close"
+          onclick="this.parentElement.style.display='none';"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <div class="cart-items">
+        <div class="select-all">
+          <input type="checkbox" id="select-all" onchange="toggleSelectAll()" />
+          <label for="select-all">Chọn tất cả</label>
+          <button
+            id="remove-all-btn"
+            style="margin-left: 1rem; background-color: #dc2626; color: white; border: none; padding: 0.3rem 0.8rem; border-radius: 4px; cursor: pointer; transition: background-color 0.3s ease; display: none;"
+            onclick="deleteAll()"
+          >
+            Xóa tất cả
+          </button>
+        </div>
+        <div th:each="item, iter : ${cartItems}" class="cart-item">
+          <div class="item-checkbox">
+            <input
+              type="checkbox"
+              th:id="'checkbox' + ${iter.index}"
+              th:name="'selectedItems'"
+              th:value="${item.id}"
+              class="cart-item-checkbox"
+              onchange="updateTotal()"
+            />
+          </div>
+          <img
+            class="rounded-2xl"
+            th:src="'/upload/' + ${item.course.anh_dai_dien}"
+            alt="Course thumbnail"
+            width="100"
+            height="100"
+          />
+          <div class="cart-item-details">
+            <h3 th:text="${item.course.ten_khoa_hoc}">Tên khóa học</h3>
+            
+          </div>
+          <div class="cart-item-price">
+            <!-- Hiển thị giá với logic giảm giá -->
+            <div th:if="${item.course.isDiscounted()}">
+              <!-- Giá gốc bị gạch ngang -->
+              <div class="original-price" th:text="${#numbers.formatDecimal(item.course.gia_tien, 0, 'COMMA', 0, 'POINT')} + ' VND'"></div>
+              <!-- Giá đã giảm -->
+              <p class="discounted-price-text" th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' VND'">0 VND</p>
+            </div>
+            <!-- Hiển thị giá bình thường nếu không có giảm giá -->
+            <div th:unless="${item.course.isDiscounted()}">
+              <p th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' VND'">0 VND</p>
+            </div>
+            <form
+              th:action="@{/cart/remove/{id}(id=${item.id})}"
+              method="post"
+            >
+              <button type="submit">🗑️ Xóa</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="cart-total">
+        <div class="total-row">
+          <p>Thành tiền: <span id="totalPrice">0 VND</span></p>
+          <form id="checkoutForm" th:action="@{/cart/checkout}" method="post">
+            <input
+              type="hidden"
+              id="selectedItemsInput"
+              name="selectedItems"
+              value=""
+            />
+            <button type="submit" id="checkoutButton">Thanh toán ngay</button>
+          </form>
+        </div>
+      </div>
+      <div class="suggested-courses">
+        <h2>Có thể bạn quan tâm</h2>
+        <div class="course-list">
+          <div th:each="course, iterStat : ${suggestedCourses}" th:if="${iterStat.index < 4}" class="course-item">
+              <div class="discount-badge" th:if="${course.isDiscounted()}">
+                  <span th:text="${course.getDiscountPercentage()} + '%'"></span>
+                  <br />
+                  <span style="font-size: 0.6rem">OFF</span>
+              </div>
+              <div class="course-image">
+                  <a th:href="@{/course-detail/{id}(id=${course.ID_khoa_hoc})}">
+                      <img
+                          th:src="${course.anh_dai_dien} ? '/upload/' + ${course.anh_dai_dien} : '/upload/default.png'"
+                          alt="Course thumbnail"
+                      />
+                  </a>
+              </div>
+              <div class="course-details">
+                  <div class="course-info-section">
+                      <a th:href="@{/course-detail/{id}(id=${course.ID_khoa_hoc})}" style="text-decoration: none; color: inherit">
+                          <h3 th:text="${course.ten_khoa_hoc}">Tên khóa học</h3>
+                      </a>
+                      <p class="course-description" th:text="${course.mo_ta}">Mô tả khóa học</p>
+                  </div>
+              
+              <div class="price-container">
+                <div class="price-section">
+                  <!-- Giá gốc (hiển thị khi có giảm giá) -->
+                  <div
+                    class="original-price"
+                    th:if="${course.isDiscounted() and course.gia_tien != null}"
+                    th:text="${#numbers.formatDecimal(course.gia_tien, 0, 'COMMA', 0, 'POINT')} + ' VND'"
+                  ></div>
+                  <!-- Giá sau giảm hoặc giá bình thường -->
+                  <span th:if="${course.gia_tien == null}" class="price free">Miễn phí</span>
+                  <span
+                    th:if="${course.gia_tien != null and !course.isDiscounted()}"
+                    class="price"
+                    th:text="${#numbers.formatDecimal(course.gia_tien, 0, 'COMMA', 0, 'POINT')} + ' VND'"
+                  ></span>
+                  <span
+                    th:if="${course.gia_tien != null and course.isDiscounted()}"
+                    class="price discounted-price-text"
+                    th:text="${#numbers.formatDecimal(course.getDiscountedPrice(), 0, 'COMMA', 0, 'POINT')} + ' VND'"
+                  ></span>
+                </div>
+				<div
+				               th:if="${enrolledCourses != null && enrolledCourses.contains(course)}"
+				             >
+				               <span class="btn btn-success">Đã mua</span>
+				             </div>
+				             <div
+				               th:unless="${enrolledCourses != null && enrolledCourses.contains(course)}"
+				             >
+				               <form
+				                 th:action="@{/cart/add/{id}(id=${course.ID_khoa_hoc})}"
+				                 method="post"
+				               >
+				                 <input type="hidden" name="returnUrl" value="/cart" />
+				                 <button type="submit" class="buy-btn">
+				                   Thêm giỏ hàng
+				                 </button>
+				               </form>
+				             </div>
+				           </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const selectAllCheckbox = document.getElementById("select-all");
+        const checkboxes = document.querySelectorAll(".cart-item-checkbox");
+        const totalPriceElement = document.getElementById("totalPrice");
+        const cartItems = document.querySelectorAll(".cart-item");
+        const checkoutForm = document.getElementById("checkoutForm");
+        const selectedItemsInput =
+          document.getElementById("selectedItemsInput");
+        const checkoutButton = document.getElementById("checkoutButton");
+
+        function toggleSelectAll() {
+          checkboxes.forEach((checkbox) => {
+            checkbox.checked = selectAllCheckbox.checked;
+          });
+          updateTotal();
+          updateSelectedItems();
+        }
+
+        function updateTotal() {
+          let total = 0;
+          let hasSelected = false;
+
+          checkboxes.forEach((checkbox, index) => {
+            if (checkbox.checked) {
+              hasSelected = true;
+              const item = cartItems[index];
+              // Tìm giá tiền - ưu tiên giá đã giảm hoặc giá bình thường
+              let priceElement = item.querySelector(".cart-item-price .discounted-price-text");
+              if (!priceElement) {
+                priceElement = item.querySelector(".cart-item-price p");
+              }
+              const priceText = priceElement.textContent;
+              const price = parseInt(priceText.replace(/[^0-9]/g, "")) || 0;
+              total += price;
+            }
+          });
+
+          totalPriceElement.textContent = total.toLocaleString() + " VND";
+
+          // Enable/disable checkout button based on selection
+          checkoutButton.disabled = !hasSelected;
+          checkoutButton.style.opacity = hasSelected ? "1" : "0.5";
+        }
+
+        function updateSelectedItems() {
+          const selectedIds = Array.from(checkboxes)
+            .filter((checkbox) => checkbox.checked)
+            .map((checkbox) => checkbox.value);
+
+          selectedItemsInput.value = selectedIds.join(",");
+        }
+
+        function deleteAll() {
+          if (!confirm("Bạn có chắc muốn xóa tất cả các mục trong giỏ hàng?")) {
+            return;
+          }
+          const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+          const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+          fetch("/cart/remove/all", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              [csrfHeader]: csrfToken,
+            },
+          })
+            .then((response) => {
+              if (response.ok) {
+                window.location.reload();
+              } else {
+                return response.text().then((text) => {
+                  throw new Error(text);
+                });
+              }
+            })
+            .catch((error) => {
+              console.error("Error:", error);
+              alert("Có lỗi xảy ra khi xóa giỏ hàng: " + error.message);
+            });
+        }
+
+        // Gọi lần đầu khi tải trang
+        updateTotal();
+        updateSelectedItems();
+
+        // Lắng nghe sự kiện thay đổi checkbox
+        checkboxes.forEach((checkbox) => {
+          checkbox.addEventListener("change", () => {
+            // Kiểm tra nếu tất cả checkbox được chọn
+            const allChecked = Array.from(checkboxes).every((cb) => cb.checked);
+            selectAllCheckbox.checked = allChecked;
+            updateTotal();
+            updateSelectedItems();
+          });
+        });
+
+        // Lắng nghe sự kiện thay đổi của checkbox "Chọn tất cả"
+        selectAllCheckbox.addEventListener("change", toggleSelectAll);
+
+        // Thêm kiểm tra trước khi submit form
+        checkoutForm.addEventListener("submit", function (event) {
+          if (!selectedItemsInput.value) {
+            event.preventDefault();
+            alert("Vui lòng chọn ít nhất một khóa học để thanh toán.");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

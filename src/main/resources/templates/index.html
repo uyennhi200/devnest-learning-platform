@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html
+  th:replace="~{/layout::view(~{::title}, ~{::body}, ~{::style})}"
+  xmlns:th="http://www.thymeleaf.org"
+  lang="vi"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DEVNEST LEARNING - Nền tảng học tập tài chính & công nghệ</title>
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css"
+    />
+    <!-- Font Awesome for icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+    />
+    <style>
+      /* Reset CSS */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        color: #333;
+        line-height: 1.6;
+      }
+
+      /* Hero Section */
+      .hero {
+        background-color: #002855;
+        color: white;
+        padding: 3rem 5%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .hero-content {
+        width: 50%;
+      }
+
+      .hero-content h1 {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+      }
+
+      .hero-content p {
+        margin-bottom: 1.5rem;
+        opacity: 0.9;
+      }
+
+      .hero-buttons .btn {
+        padding: 0.7rem 1.2rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 500;
+        margin-right: 1rem;
+      }
+
+      .primary-btn {
+        background-color: white;
+        color: #002855;
+        border: none;
+      }
+
+      .primary-btn:hover {
+        border: 1px solid white;
+      }
+
+      .secondary-btn {
+        background: transparent;
+        color: white;
+        border: 1px solid white;
+      }
+
+      .secondary-btn:hover {
+        background: white;
+        color: #002855;
+      }
+
+      .hero-image {
+        width: 40%;
+      }
+
+      .hero-image img {
+        align-items: end;
+        width: 100%;
+        border-radius: 8px;
+      }
+
+      /* Featured Courses */
+      .featured-courses {
+        padding: 3rem 5%;
+        text-align: center;
+      }
+
+      .section-title {
+        margin-bottom: 2rem;
+        font-size: 1.8rem;
+        position: relative;
+        display: inline-block;
+      }
+
+      .section-title::after {
+        content: "";
+        position: absolute;
+        height: 3px;
+        width: 50%;
+        background-color: #002855;
+        bottom: -10px;
+        left: 25%;
+      }
+
+      .course-filters {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 2rem;
+      }
+
+      .filter-button {
+        display: flex;
+        align-items: center;
+        padding: 0.5rem 1rem;
+        background-color: #f0f7ff;
+        color: #333;
+        border-radius: 20px;
+        margin: 0 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .filter-button.active {
+        background-color: #002855;
+        color: white;
+      }
+
+      .filter-button.active span {
+        color: #f0f7ff;
+      }
+
+      .filter-button i {
+        margin-right: 0.5rem;
+        color: #002855;
+      }
+
+      .filter-button.active i {
+        color: white;
+      }
+
+      .filter-button span {
+        color: #666;
+        font-size: 0.8rem;
+        margin-left: 0.5rem;
+      }
+
+      .courses-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .course-card {
+        border: 1px solid #eee;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        height: 400px; /* Tăng chiều cao để chứa số lượng người mua */
+        position: relative;
+      }
+
+      .course-card:hover {
+        transform: translateY(-5px);
+      }
+
+      /* Discount Badge */
+      .discount-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background-color: #e74c3c;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: bold;
+        z-index: 2;
+        text-transform: uppercase;
+        box-shadow: 0 2px 4px rgba(231, 76, 60, 0.3);
+      }
+
+      .course-image {
+        position: relative;
+        height: 150px;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+
+      .course-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background-color: #fff;
+      }
+
+      .wishlist-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background-color: white;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        z-index: 2;
+      }
+
+      .wishlist-btn.wishlist-active {
+        color: red;
+      }
+
+      .course-content {
+        padding: 1rem;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        justify-content: space-between;
+      }
+
+      .course-info-section {
+        flex: 1;
+      }
+
+      .course-title {
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        line-height: 1.3;
+        height: 2.6rem;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+
+      .course-info {
+        font-size: 0.8rem;
+        color: #666;
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+        height: 3.36rem;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        -webkit-box-orient: vertical;
+      }
+
+      .course-enrollments {
+        font-size: 0.8rem;
+        color: #333;
+        margin-bottom: 0.8rem;
+        font-weight: 500;
+      }
+
+      .course-price {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+      }
+
+      .price-section {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .original-price {
+        font-size: 0.7rem;
+        color: #999;
+        text-decoration: line-through;
+        margin-bottom: 2px;
+      }
+
+      .price {
+        font-weight: bold;
+      }
+
+      .free {
+        color: #28a745;
+      }
+
+      .discounted-price {
+        color: #e74c3c;
+        font-weight: bold;
+      }
+
+      .buy-btn {
+        background-color: #002855;
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.8rem;
+        transition: background-color 0.3s ease;
+        border: none;
+      }
+
+      .buy-btn:hover {
+        background-color: #001f42;
+      }
+
+      .see-more-btn {
+        display: inline-block;
+        padding: 12px 24px;
+        border: 2px solid #002855;
+        border-radius: 6px;
+        color: #002855;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: none;
+        text-decoration: none !important; /* Bỏ dấu gạch dưới */
+        font-size: 0.95rem;
+        letter-spacing: 0.5px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .see-more-btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: left 0.5s;
+      }
+
+      .see-more-btn:hover::before {
+        left: 100%;
+      }
+
+      .see-more-btn:hover {
+        background-color: #002855;
+        color: white;
+        text-decoration: none !important; /* Đảm bảo không có gạch dưới khi hover */
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 40, 85, 0.3);
+      }
+
+      .see-more-btn:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 6px rgba(0, 40, 85, 0.2);
+      }
+
+      .see-more-btn:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 40, 85, 0.1);
+        text-decoration: none !important;
+      }
+
+      /* Stats Section */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 2rem;
+        padding: 3rem 5%;
+        text-align: center;
+      }
+
+      .stat-item h2 {
+        font-size: 2.5rem;
+        color: #002855;
+        margin-bottom: 0.5rem;
+      }
+
+      .stat-item p {
+        color: #666;
+      }
+
+      /* Features Section */
+      .features {
+        padding: 3rem 5%;
+        text-align: center;
+        background-color: #f9f9f9;
+      }
+
+      .tech-categories {
+        margin-top: 2rem;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+      }
+
+      .tech-card {
+        background-color: white;
+        border-radius: 8px;
+        padding: 2rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        transition: transform 0.3s ease;
+      }
+
+      .tech-card:hover {
+        transform: translateY(-10px);
+      }
+
+      .tech-icon {
+        width: 60px;
+        height: 60px;
+        background-color: #e6f0ff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+      }
+
+      .tech-icon i {
+        font-size: 1.8rem;
+        color: #002855;
+      }
+
+      .tech-card h3 {
+        margin-bottom: 1rem;
+        color: #002855;
+      }
+
+      /* Why Choose Us */
+      .why-choose {
+        padding: 3rem 5%;
+        text-align: center;
+      }
+
+      .benefits {
+        margin-top: 2rem;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+      }
+
+      .benefit-item {
+        padding: 1.5rem;
+        text-align: center;
+      }
+
+      .benefit-icon {
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 1.5rem;
+      }
+
+      .benefit-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+      }
+
+      .benefit-item h3 {
+        margin-bottom: 1rem;
+        color: #002855;
+      }
+
+      .benefit-item p {
+        color: #666;
+      }
+
+      /* Hidden class for filtering */
+      .hidden {
+        display: none !important;
+      }
+
+      /* Pagination */
+      .pagination-container {
+        margin-top: 2rem;
+        display: flex;
+        justify-content: center;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 1024px) {
+        .courses-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .hero {
+          flex-direction: column;
+          text-align: center;
+        }
+
+        .hero-content,
+        .hero-image {
+          width: 100%;
+        }
+
+        .hero-image {
+          margin-top: 2rem;
+        }
+
+        .courses-grid,
+        .tech-categories,
+        .benefits {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 576px) {
+        .courses-grid,
+        .tech-categories,
+        .benefits {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Notification animation */
+      @keyframes fadeOut {
+        0% {
+          opacity: 1;
+        }
+        70% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          visibility: hidden;
+        }
+      }
+
+      /* Alert styling */
+      .alert {
+        padding: 15px;
+        border-radius: 5px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .alert-success {
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+        color: #155724;
+      }
+
+      .alert-info {
+        background-color: #d1ecf1;
+        border-color: #bee5eb;
+        color: #0c5460;
+      }
+
+      .alert-danger {
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+        color: #721c24;
+      }
+
+      .alert .close {
+        background: none;
+        border: none;
+        float: right;
+        font-size: 1.2rem;
+        margin-left: 10px;
+        cursor: pointer;
+      }
+
+      .alert-link {
+        color: inherit;
+        text-decoration: underline;
+        font-weight: bold;
+      }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/header.css}" />
+    <link rel="stylesheet" th:href="@{/css/footer.css}" />
+  </head>
+  <body>
+    <!-- Hero Section -->
+    <section class="hero">
+      <!-- Thông báo lỗi không có chứng chỉ -->
+      <div
+        th:if="${certificateErrorMessage != null}"
+        class="alert alert-warning text-center"
+        style="
+          position: fixed;
+          top: 80px;
+          right: 20px;
+          z-index: 1000;
+          animation: fadeOut 4s forwards;
+          background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+          color: red;
+          border-left: 4px solid #ffc107;
+        "
+      >
+        <i class="fas fa-exclamation-triangle"></i>
+        <span th:text="${certificateErrorMessage}"></span>
+      </div>
+
+      <!-- Notification area for cart messages -->
+      <div
+        class="alert alert-success"
+        th:if="${param.addedToCart}"
+        style="
+          position: fixed;
+          top: 80px;
+          right: 20px;
+          z-index: 1000;
+          animation: fadeOut 4s forwards;
+        "
+      >
+        <i class="fas fa-check-circle"></i> Khóa học đã được thêm vào giỏ hàng!
+        <a th:href="@{/cart}" class="alert-link">Xem giỏ hàng</a>
+        <button
+          type="button"
+          class="close"
+          data-dismiss="alert"
+          aria-label="Close"
+          onclick="this.parentElement.style.display='none';"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <div
+        class="alert alert-info"
+        th:if="${param.alreadyInCart}"
+        style="
+          position: fixed;
+          top: 80px;
+          right: 20px;
+          z-index: 1000;
+          animation: fadeOut 4s forwards;
+        "
+      >
+        <i class="fas fa-info-circle"></i> Khóa học đã có trong giỏ hàng!
+        <a th:href="@{/cart}" class="alert-link">Xem giỏ hàng</a>
+        <button
+          type="button"
+          class="close"
+          data-dismiss="alert"
+          aria-label="Close"
+          onclick="this.parentElement.style.display='none';"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <div
+        class="alert alert-danger"
+        th:if="${param.error}"
+        style="
+          position: fixed;
+          top: 80px;
+          right: 20px;
+          z-index: 1000;
+          animation: fadeOut 4s forwards;
+        "
+      >
+        <i class="fas fa-exclamation-circle"></i>
+        <span th:text="${param.error}">Lỗi</span>
+        <button
+          type="button"
+          class="close"
+          data-dismiss="alert"
+          aria-label="Close"
+          onclick="this.parentElement.style.display='none';"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <div class="hero-content">
+        <h1>Học tập cùng các chuyên gia hàng đầu</h1>
+        <p>
+          DEVNEST LEARNING cung cấp các khóa học chất lượng với giá cả phải
+          chăng, giúp bạn tiếp cận kiến thức thực tiễn về tài chính và công
+          nghệ.
+        </p>
+        <div class="hero-buttons">
+          <a href="#featured-courses-section" class="btn primary-btn"
+            >Khám phá ngay</a
+          >
+          <a th:href="@{/list}" class="btn secondary-btn">Xem khóa học</a>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img th:src="@{/upload/e-learning.jpg}" alt="Học trực tuyến" />
+      </div>
+    </section>
+
+    <!-- Featured Courses Section -->
+    <section class="featured-courses" id="featured-courses-section">
+      <h2 class="section-title">Các khóa học nổi bật</h2>
+      <div class="courses-grid" th:if="${courses.isEmpty()}">
+        <p>Không có khóa học nào trong danh mục này.</p>
+      </div>
+      <div class="courses-grid" th:unless="${courses.isEmpty()}">
+        <div th:each="course : ${courses}" class="course-card">
+          <!-- Discount Badge -->
+          <div class="discount-badge" th:if="${course.isDiscounted()}">
+            <span th:text="${course.getDiscountPercentage()} + '%'"></span>
+            <br />
+            <span style="font-size: 0.6rem">OFF</span>
+          </div>
+          <div class="course-image">
+            <a th:href="@{/course-detail/{id}(id=${course.ID_khoa_hoc})}">
+              <img
+                th:src="${course.anh_dai_dien} ? '/upload/' + ${course.anh_dai_dien} : '/upload/default.png'"
+                alt="Course thumbnail"
+              />
+            </a>
+          </div>
+          <div class="course-content">
+            <div class="course-info-section">
+              <a
+                th:href="@{/course-detail/{id}(id=${course.ID_khoa_hoc})}"
+                style="text-decoration: none; color: inherit"
+              >
+                <h3 class="course-title" th:text="${course.ten_khoa_hoc}"></h3>
+                <p class="course-info" th:text="${course.shortMo_ta}"></p>
+                <!-- Thêm số lượng người mua -->
+              </a>
+            </div>
+            <div class="course-price">
+              <div class="price-section">
+                <!-- Giá gốc (hiển thị khi có giảm giá) -->
+                <div
+                  class="original-price"
+                  th:if="${course.isDiscounted() and course.gia_tien != null}"
+                  th:text="${#numbers.formatDecimal(course.gia_tien, 0, 'COMMA', 0, 'POINT')} + ' VND'"
+                ></div>
+                <!-- Giá sau giảm hoặc giá bình thường -->
+                <span th:if="${course.gia_tien == null}" class="price free"
+                  >Miễn phí</span
+                >
+                <span
+                  th:if="${course.gia_tien != null and !course.isDiscounted()}"
+                  class="price"
+                  th:text="${#numbers.formatDecimal(course.gia_tien, 0, 'COMMA', 0, 'POINT')} + ' VND'"
+                ></span>
+                <span
+                  th:if="${course.gia_tien != null and course.isDiscounted()}"
+                  class="price discounted-price"
+                  th:text="${#numbers.formatDecimal(course.getDiscountedPrice(), 0, 'COMMA', 0, 'POINT')} + ' VND'"
+                ></span>
+              </div>
+              <!-- Kiểm tra xem khóa học đã được đăng ký chưa -->
+              <div
+                th:if="${enrolledCourses != null && enrolledCourses.contains(course)}"
+              >
+                <span class="btn btn-success">Đã mua</span>
+              </div>
+              <div
+                th:unless="${enrolledCourses != null && enrolledCourses.contains(course)}"
+              >
+                <form
+                  th:action="@{/cart/add/{id}(id=${course.ID_khoa_hoc})}"
+                  method="post"
+                >
+                  <input type="hidden" name="returnUrl" value="/index" />
+                  <button type="submit" class="buy-btn">Thêm giỏ hàng</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a th:href="@{/list}" class="see-more-btn">Xem thêm khóa học</a>
+    </section>
+
+    <!-- Stats Section 
+    <section class="stats">
+      <div class="stat-item">
+        <h2
+          th:text="${#numbers.formatInteger(totalStudents, 0, 'COMMA')} + '+'"
+        >
+          1000+
+        </h2>
+        <p>Học viên</p>
+      </div>
+      <div class="stat-item">
+        <h2 th:text="${#numbers.formatInteger(totalCourses, 0, 'COMMA')} + '+'">
+          200+
+        </h2>
+        <p>Khóa học</p>
+      </div>
+      <div class="stat-item">
+        <h2
+          th:text="${#numbers.formatInteger(totalInstructors, 0, 'COMMA')} + '+'"
+        >
+          20+
+        </h2>
+        <p>Chuyên gia</p>
+      </div>
+      <div class="stat-item">
+        <h2>99%</h2>
+        <p>Tỷ lệ hài lòng</p>
+      </div>
+    </section>-->
+
+    <!-- Features Section -->
+    <section class="features">
+      <h2 class="section-title">Danh mục công nghệ nổi bật</h2>
+      <div class="tech-categories">
+        <div class="tech-card">
+          <div class="tech-icon">🌐</div>
+          <h3>Phát triển Web</h3>
+          <p>
+            HTML, CSS, JavaScript, React, Node.js, và nhiều framework hiện đại
+            khác để xây dựng trang web chuyên nghiệp.
+          </p>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon">📱</div>
+          <h3>Ứng dụng di động</h3>
+          <p>
+            React Native, Flutter, Swift và Kotlin để phát triển ứng dụng di
+            động đa nền tảng và native.
+          </p>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon">🤖</div>
+          <h3>AI & Machine Learning</h3>
+          <p>
+            Python, TensorFlow, PyTorch và các công cụ AI hiện đại để xây dựng
+            các mô hình học máy.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Choose Us Section -->
+    <section class="why-choose">
+      <h2 class="section-title">Vì sao bạn nên học trên DEVNEST LEARNING</h2>
+      <div class="benefits">
+        <div class="benefit-item">
+          <div class="benefit-icon">
+            <img th:src="@{/upload/OIP (1).jpg}" alt="Chuyên gia" />
+          </div>
+          <h3>Học cùng chuyên gia hàng đầu</h3>
+          <p>Đội ngũ giảng viên là những chuyên gia dày dặn kinh nghiệm</p>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">
+            <img th:src="@{/upload/OIP.jpg}" alt="Chi phí hợp lý" />
+          </div>
+          <h3>Chi phí hợp lý, giá trị vượt trội</h3>
+          <p>Cung cấp các khóa học chất lượng cao với mức giá phải chăng</p>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">
+            <img th:src="@{/upload/e-learning.jpg}" alt="Học linh hoạt" />
+          </div>
+          <h3>Học tập linh hoạt, mọi lúc mọi nơi</h3>
+          <p>Hệ thống học trực tuyến hiện đại, cho phép bạn học mọi lúc</p>
+        </div>
+      </div>
+    </section>
+
+    <script th:inline="javascript">
+      /*<![CDATA[*/
+      var allCategories = /*[[${activeCategories}]]*/ [];
+      /*]]>*/
+    </script>
+    <script th:src="@{/css/header.js}"></script>
+  </body>
+</html>
